@@ -1,0 +1,13 @@
+export { billRepository } from './bill.repository';
+export { categoryRepository } from './category.repository';
+export { counterRepository } from './counter.repository';
+export { customerRepository } from './customer.repository';
+export { menuItemRepository } from './menuItem.repository';
+export { orderRepository } from './order.repository';
+export { orderItemRepository } from './orderItem.repository';
+export { paymentRepository } from './payment.repository';
+export { reservationRepository } from './reservation.repository';
+export { restaurantRepository } from './restaurant.repository';
+export { tableRepository } from './table.repository';
+export { tableSlotRepository } from './tableSlot.repository';
+export { userRepository } from './user.repository';
