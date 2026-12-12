@@ -20,6 +20,12 @@ export const tableRepository = {
     return doc ? toDTO<TableDoc>(doc) : null;
   },
 
+  async findByIds(restaurantId: string, ids: string[]): Promise<TableDTO[]> {
+    if (ids.length === 0) return [];
+    const docs = await Table.find({ restaurantId, _id: { $in: ids } });
+    return docs.map((doc) => toDTO<TableDoc>(doc));
+  },
+
   async findByNumber(restaurantId: string, number: number): Promise<TableDTO | null> {
     const doc = await Table.findOne({ restaurantId, number });
     return doc ? toDTO<TableDoc>(doc) : null;

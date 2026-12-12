@@ -9,6 +9,27 @@ export type UpdateBillInput = Partial<
   Omit<BillDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
 >;
 
+export interface BillFilters {
+  date?: string;
+  fromDate?: string;
+  toDate?: string;
+  skip?: number;
+  limit?: number;
+}
+
+function buildFilter(restaurantId: string, filters: BillFilters = {}) {
+  const filter: Record<string, unknown> = { restaurantId };
+  if (filters.date) {
+    filter.issuedOn = filters.date;
+  } else if (filters.fromDate || filters.toDate) {
+    filter.issuedOn = {
+      ...(filters.fromDate ? { $gte: filters.fromDate } : {}),
+      ...(filters.toDate ? { $lte: filters.toDate } : {}),
+    };
+  }
+  return filter;
+}
+
 export const billRepository = {
   async create(input: CreateBillInput): Promise<BillDTO> {
     const doc = await Bill.create(input as unknown as BillDoc);
@@ -33,9 +54,24 @@ export const billRepository = {
     return doc ? toDTO<BillDoc>(doc) : null;
   },
 
-  async listByRestaurant(restaurantId: string): Promise<BillDTO[]> {
-    const docs = await Bill.find({ restaurantId }).sort({ createdAt: -1 });
+  async listByRestaurant(
+    restaurantId: string,
+    filters: BillFilters = {},
+  ): Promise<BillDTO[]> {
+    let query = Bill.find(buildFilter(restaurantId, filters)).sort({
+      createdAt: -1,
+    });
+    if (filters.skip !== undefined) query = query.skip(filters.skip);
+    if (filters.limit !== undefined) query = query.limit(filters.limit);
+    const docs = await query;
     return docs.map((doc) => toDTO<BillDoc>(doc));
+  },
+
+  async countByRestaurant(
+    restaurantId: string,
+    filters: BillFilters = {},
+  ): Promise<number> {
+    return Bill.countDocuments(buildFilter(restaurantId, filters));
   },
 
   async update(id: string, input: UpdateBillInput): Promise<BillDTO | null> {

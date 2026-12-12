@@ -33,6 +33,30 @@ export const orderItemRepository = {
     return docs.map((doc) => toDTO<OrderItemDoc>(doc));
   },
 
+  async listByOrderIds(
+    restaurantId: string,
+    orderIds: string[],
+  ): Promise<OrderItemDTO[]> {
+    if (orderIds.length === 0) return [];
+    const docs = await OrderItem.find({
+      restaurantId,
+      orderId: { $in: orderIds },
+    }).sort({ createdAt: 1 });
+    return docs.map((doc) => toDTO<OrderItemDoc>(doc));
+  },
+
+  async listByStatuses(
+    restaurantId: string,
+    statuses: OrderItemStatus[],
+  ): Promise<OrderItemDTO[]> {
+    if (statuses.length === 0) return [];
+    const docs = await OrderItem.find({
+      restaurantId,
+      status: { $in: statuses },
+    }).sort({ createdAt: 1 });
+    return docs.map((doc) => toDTO<OrderItemDoc>(doc));
+  },
+
   async update(
     id: string,
     input: UpdateOrderItemInput,

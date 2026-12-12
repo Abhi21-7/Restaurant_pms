@@ -22,6 +22,7 @@ export const RESERVATION_STATUSES = [
   'SEATED',
   'COMPLETED',
   'CANCELLED',
+  'NO_SHOW',
 ] as const;
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 

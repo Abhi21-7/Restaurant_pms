@@ -16,6 +16,7 @@ export interface OrderFilters {
   status?: OrderStatus;
   type?: OrderType;
   tableId?: string;
+  limit?: number;
 }
 
 export const orderRepository = {
@@ -27,6 +28,16 @@ export const orderRepository = {
   async findById(id: string): Promise<OrderDTO | null> {
     const doc = await Order.findById(id);
     return doc ? toDTO<OrderDoc>(doc) : null;
+  },
+
+  async findByIds(restaurantId: string, ids: string[]): Promise<OrderDTO[]> {
+    if (ids.length === 0) return [];
+    const docs = await Order.find({ restaurantId, _id: { $in: ids } });
+    return docs.map((doc) => toDTO<OrderDoc>(doc));
+  },
+
+  async countByStatus(restaurantId: string, status: OrderStatus): Promise<number> {
+    return Order.countDocuments({ restaurantId, status });
   },
 
   async findByNo(restaurantId: string, orderNo: string): Promise<OrderDTO | null> {
@@ -56,7 +67,9 @@ export const orderRepository = {
     if (filters.type) query.type = filters.type;
     if (filters.tableId) query.tableId = filters.tableId;
 
-    const docs = await Order.find(query).sort({ createdAt: -1 });
+    let request = Order.find(query).sort({ createdAt: -1 });
+    if (filters.limit !== undefined) request = request.limit(filters.limit);
+    const docs = await request;
     return docs.map((doc) => toDTO<OrderDoc>(doc));
   },
 

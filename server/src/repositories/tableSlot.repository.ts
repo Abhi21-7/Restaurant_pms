@@ -53,6 +53,19 @@ export const tableSlotRepository = {
     return result.deletedCount;
   },
 
+  async deleteByReservationIdAndTable(
+    restaurantId: string,
+    reservationId: string,
+    tableId: string,
+  ): Promise<number> {
+    const result = await TableSlot.deleteMany({
+      restaurantId,
+      reservationId,
+      tableId,
+    });
+    return result.deletedCount;
+  },
+
   async deleteByTableAndDate(
     restaurantId: string,
     tableId: string,

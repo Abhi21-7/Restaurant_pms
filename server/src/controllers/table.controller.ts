@@ -1,11 +1,21 @@
 import type { RequestHandler } from 'express';
-import { createTable, listTables, updateTable } from '../services/table.service';
+import {
+  createTable,
+  getTablesOverview,
+  listTables,
+  updateTable,
+} from '../services/table.service';
 import { ok } from '../utils/apiResponse';
 import { idParamsSchema } from '../validators/common';
 import { createTableSchema, updateTableSchema } from '../validators/table.schema';
 
 export const list: RequestHandler = async (req, res) => {
   const tables = await listTables(req.user!.restaurantId);
+  return ok(res, tables);
+};
+
+export const overview: RequestHandler = async (req, res) => {
+  const tables = await getTablesOverview(req.user!.restaurantId);
   return ok(res, tables);
 };
 

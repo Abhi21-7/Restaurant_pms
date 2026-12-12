@@ -31,6 +31,18 @@ export const paymentRepository = {
     return docs.map((doc) => toDTO<PaymentDoc>(doc));
   },
 
+  async listByBillIds(
+    restaurantId: string,
+    billIds: string[],
+  ): Promise<PaymentDTO[]> {
+    if (billIds.length === 0) return [];
+    const docs = await Payment.find({
+      restaurantId,
+      billId: { $in: billIds },
+    }).sort({ paidAt: 1 });
+    return docs.map((doc) => toDTO<PaymentDoc>(doc));
+  },
+
   async listByRestaurant(restaurantId: string): Promise<PaymentDTO[]> {
     const docs = await Payment.find({ restaurantId }).sort({ paidAt: -1 });
     return docs.map((doc) => toDTO<PaymentDoc>(doc));
