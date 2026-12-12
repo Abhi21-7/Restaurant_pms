@@ -8,7 +8,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className="app-shell min-h-svh bg-background">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border lg:block">
         <Sidebar />
       </aside>

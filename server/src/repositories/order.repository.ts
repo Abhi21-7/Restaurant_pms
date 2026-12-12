@@ -4,12 +4,13 @@ import type { OrderStatus, OrderType } from '../models/constants';
 import { toDTO, type WithId } from './mapper';
 
 export type OrderDTO = WithId<OrderDoc>;
-export type CreateOrderInput = Omit<OrderDoc, 'restaurantId' | 'createdAt' | 'updatedAt'> & {
-  restaurantId: string;
-};
+export type CreateOrderInput = Omit<
+  OrderDoc,
+  'restaurantId' | 'tableId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; tableId?: string };
 export type UpdateOrderInput = Partial<
-  Omit<OrderDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
->;
+  Omit<OrderDoc, 'restaurantId' | 'tableId' | 'createdAt' | 'updatedAt'>
+> & { tableId?: string };
 
 export interface OrderFilters {
   status?: OrderStatus;

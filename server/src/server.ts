@@ -8,7 +8,7 @@ async function start(): Promise<void> {
   await initModels();
 
   const server = app.listen(env.PORT, '0.0.0.0', () => {
-    console.log(`API listening on http://0.0.0.0:${env.PORT}`);
+    console.log(`API listening on http://localhost:${env.PORT}`);
   });
 
   const shutdown = (signal: string) => {

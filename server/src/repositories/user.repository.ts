@@ -33,6 +33,11 @@ export const userRepository = {
     return doc ? toDTO<UserDoc>(doc) : null;
   },
 
+  async findByEmailAnyRestaurant(email: string): Promise<UserWithPasswordDTO | null> {
+    const doc = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
+    return doc ? toDTO<UserDoc>(doc) : null;
+  },
+
   async listByRestaurant(restaurantId: string): Promise<UserDTO[]> {
     const docs = await User.find({ restaurantId }).sort({ name: 1 });
     return docs.map(toUserDTO);

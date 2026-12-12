@@ -30,6 +30,11 @@ export const tableRepository = {
     return doc ? toDTO<TableDoc>(doc) : null;
   },
 
+  async findByQrTokenAnyRestaurant(qrToken: string): Promise<TableDTO | null> {
+    const doc = await Table.findOne({ qrToken, active: true });
+    return doc ? toDTO<TableDoc>(doc) : null;
+  },
+
   async listByRestaurant(restaurantId: string): Promise<TableDTO[]> {
     const docs = await Table.find({ restaurantId }).sort({ number: 1 });
     return docs.map((doc) => toDTO<TableDoc>(doc));

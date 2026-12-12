@@ -6,6 +6,7 @@ export interface TableDoc {
   number: number;
   capacity: number;
   section: string;
+  active: boolean;
   qrToken: string;
   createdAt: Date;
   updatedAt: Date;
@@ -17,6 +18,7 @@ const tableSchema = new Schema<TableDoc>(
     number: integerField({ min: 1 }),
     capacity: integerField({ defaultValue: 2, min: 1 }),
     section: { type: String, default: 'Main', trim: true },
+    active: { type: Boolean, default: true },
     qrToken: { type: String, required: true, trim: true },
   },
   { timestamps: true },

@@ -2,9 +2,10 @@ import { Category, type CategoryDoc } from '../models/category.model';
 import { toDTO, type WithId } from './mapper';
 
 export type CategoryDTO = WithId<CategoryDoc>;
-export type CreateCategoryInput = Omit<CategoryDoc, 'restaurantId' | 'createdAt' | 'updatedAt'> & {
-  restaurantId: string;
-};
+export type CreateCategoryInput = Omit<
+  CategoryDoc,
+  'restaurantId' | 'sortOrder' | 'active' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; sortOrder?: number; active?: boolean };
 export type UpdateCategoryInput = Partial<
   Omit<CategoryDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
 >;

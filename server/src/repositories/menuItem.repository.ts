@@ -3,12 +3,13 @@ import { MenuItem, type MenuItemDoc } from '../models/menuItem.model';
 import { toDTO, type WithId } from './mapper';
 
 export type MenuItemDTO = WithId<MenuItemDoc>;
-export type CreateMenuItemInput = Omit<MenuItemDoc, 'restaurantId' | 'createdAt' | 'updatedAt'> & {
-  restaurantId: string;
-};
+export type CreateMenuItemInput = Omit<
+  MenuItemDoc,
+  'restaurantId' | 'categoryId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; categoryId: string };
 export type UpdateMenuItemInput = Partial<
-  Omit<MenuItemDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
->;
+  Omit<MenuItemDoc, 'restaurantId' | 'categoryId' | 'createdAt' | 'updatedAt'>
+> & { categoryId?: string };
 
 export interface MenuItemFilters {
   categoryId?: string;
@@ -25,6 +26,12 @@ export const menuItemRepository = {
   async findById(id: string): Promise<MenuItemDTO | null> {
     const doc = await MenuItem.findById(id);
     return doc ? toDTO<MenuItemDoc>(doc) : null;
+  },
+
+  async findByIds(restaurantId: string, ids: string[]): Promise<MenuItemDTO[]> {
+    if (ids.length === 0) return [];
+    const docs = await MenuItem.find({ restaurantId, _id: { $in: ids } });
+    return docs.map((doc) => toDTO<MenuItemDoc>(doc));
   },
 
   async listByRestaurant(

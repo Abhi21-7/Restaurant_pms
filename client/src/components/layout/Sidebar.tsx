@@ -1,5 +1,7 @@
 import { NavLink, Link } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { useAuth } from '@/components/auth/AuthProvider'
+import { initials, roleLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { navItems } from './nav'
 
@@ -8,6 +10,9 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const { user } = useAuth()
+  const visibleItems = navItems.filter((item) => user && item.roles.includes(user.role))
+
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 items-center border-b border-sidebar-border px-5">
@@ -29,7 +34,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           Workspace
         </p>
         <nav className="space-y-1">
-          {navItems.map(({ label, to, icon: Icon, end }) => (
+          {visibleItems.map(({ label, to, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -63,7 +68,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             Demo environment
           </div>
           <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Auth and service modules will be enabled in later tasks.
+            Signed in as {user ? roleLabel(user.role) : 'staff'}.
           </p>
         </div>
       </div>
@@ -71,11 +76,15 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       <div className="border-t border-sidebar-border p-4">
         <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-2.5">
           <Avatar size="sm">
-            <AvatarFallback className="bg-primary text-primary-foreground">AD</AvatarFallback>
+            <AvatarFallback className="bg-primary text-primary-foreground">
+              {user ? initials(user.name) : '—'}
+            </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">Admin</p>
-            <p className="truncate text-xs text-muted-foreground">Administrator</p>
+            <p className="truncate text-sm font-medium">{user?.name ?? 'Staff'}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {user ? roleLabel(user.role) : ''}
+            </p>
           </div>
         </div>
       </div>

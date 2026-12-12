@@ -120,3 +120,43 @@
         @apply font-heading;
     }
 }
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: #ffffff;
+    }
+
+    .app-shell > aside,
+    .app-shell > div > header,
+    .no-print,
+    .print-hide {
+        display: none !important;
+    }
+
+    .app-shell main {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
+    .print-card {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .print-sheet {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8mm !important;
+    }
+
+    .print-sheet .qr-card {
+        break-inside: avoid;
+        border: 1px solid #e7e2d8 !important;
+    }
+}

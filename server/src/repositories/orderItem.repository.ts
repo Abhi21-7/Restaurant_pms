@@ -5,11 +5,11 @@ import { toDTO, type WithId } from './mapper';
 export type OrderItemDTO = WithId<OrderItemDoc>;
 export type CreateOrderItemInput = Omit<
   OrderItemDoc,
-  'restaurantId' | 'createdAt' | 'updatedAt'
-> & { restaurantId: string };
+  'restaurantId' | 'orderId' | 'menuItemId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; orderId: string; menuItemId: string };
 export type UpdateOrderItemInput = Partial<
-  Omit<OrderItemDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
->;
+  Omit<OrderItemDoc, 'restaurantId' | 'orderId' | 'menuItemId' | 'createdAt' | 'updatedAt'>
+> & { orderId?: string; menuItemId?: string };
 
 export const orderItemRepository = {
   async createMany(inputs: CreateOrderItemInput[]): Promise<OrderItemDTO[]> {

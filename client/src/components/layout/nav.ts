@@ -8,22 +8,60 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react'
+import type { UserRole } from '@/lib/types'
 
 export interface NavItem {
   label: string
   to: string
   icon: LucideIcon
   end?: boolean
+  roles: UserRole[]
 }
 
 export const navItems: NavItem[] = [
-  { label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true },
-  { label: 'Orders', to: '/orders', icon: ClipboardList },
-  { label: 'Tables', to: '/tables', icon: LayoutGrid },
-  { label: 'Reservations', to: '/reservations', icon: CalendarDays },
-  { label: 'Kitchen', to: '/kitchen', icon: ChefHat },
-  { label: 'Menu', to: '/menu', icon: UtensilsCrossed },
-  { label: 'Billing', to: '/billing', icon: ReceiptText },
+  {
+    label: 'Dashboard',
+    to: '/',
+    icon: LayoutDashboard,
+    end: true,
+    roles: ['ADMIN', 'WAITER'],
+  },
+  {
+    label: 'Orders',
+    to: '/orders',
+    icon: ClipboardList,
+    roles: ['ADMIN', 'WAITER'],
+  },
+  {
+    label: 'Tables',
+    to: '/tables',
+    icon: LayoutGrid,
+    roles: ['ADMIN', 'WAITER'],
+  },
+  {
+    label: 'Reservations',
+    to: '/reservations',
+    icon: CalendarDays,
+    roles: ['ADMIN', 'WAITER'],
+  },
+  {
+    label: 'Kitchen',
+    to: '/kitchen',
+    icon: ChefHat,
+    roles: ['ADMIN', 'KITCHEN'],
+  },
+  {
+    label: 'Menu',
+    to: '/menu',
+    icon: UtensilsCrossed,
+    roles: ['ADMIN'],
+  },
+  {
+    label: 'Billing',
+    to: '/billing',
+    icon: ReceiptText,
+    roles: ['ADMIN', 'CASHIER'],
+  },
 ]
 
 export function pageTitle(pathname: string): string {
