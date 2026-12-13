@@ -16,7 +16,7 @@
       "framework": "express",
       "functions": {
         "**": {
-          "includeFiles": "node_modules/**"
+          "includeFiles": "**/node_modules/**"
         }
       }
     }
