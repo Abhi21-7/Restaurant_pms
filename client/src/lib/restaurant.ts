@@ -268,10 +268,6 @@ export function getBill(id: string): Promise<BillDetail> {
   return apiFetch<BillDetail>(`/api/bills/${id}`)
 }
 
-export function getBillByOrder(orderId: string): Promise<BillDetail> {
-  return apiFetch<BillDetail>(`/api/bills/by-order/${orderId}`)
-}
-
 export function createBill(
   orderId: string,
   discountPaise = 0,

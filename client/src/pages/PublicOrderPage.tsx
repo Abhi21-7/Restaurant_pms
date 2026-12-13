@@ -122,7 +122,7 @@ export function PublicOrderPage() {
     setCart((current) => ({
       ...current,
       [item.id]: {
-        quantity: (current[item.id]?.quantity ?? 0) + 1,
+        quantity: Math.min(10, (current[item.id]?.quantity ?? 0) + 1),
         notes: current[item.id]?.notes ?? '',
       },
     }))
@@ -215,7 +215,7 @@ export function PublicOrderPage() {
   return (
     <div className="min-h-svh bg-background">
       <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[10px] font-semibold tracking-[0.18em] text-gold uppercase">
               {menu.restaurant.name}
@@ -313,6 +313,20 @@ export function PublicOrderPage() {
         </main>
       ) : (
         <main className="mx-auto w-full max-w-2xl px-4 py-5 pb-32">
+          {orderQuery.isError ? (
+            <div className="mb-4 flex flex-col gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+              <span>Could not check your open order.</span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void orderQuery.refetch()}
+              >
+                <RefreshCw className="size-3.5" strokeWidth={1.5} />
+                Retry
+              </Button>
+            </div>
+          ) : null}
+
           {activeOrder ? (
             <button
               type="button"
@@ -360,9 +374,15 @@ export function PublicOrderPage() {
 
           {categories.length === 0 ? (
             <div className="mt-10 rounded-xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
-              <p className="font-heading text-lg">Nothing matches that filter</p>
+              <p className="font-heading text-lg">
+                {vegOnly || selectedCategory !== 'all'
+                  ? 'Nothing matches that filter'
+                  : 'Menu is being updated'}
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Turn off the veg filter or choose another category.
+                {vegOnly || selectedCategory !== 'all'
+                  ? 'Turn off the veg filter or choose another category.'
+                  : 'Please ask a waiter for today’s specials.'}
               </p>
             </div>
           ) : (
@@ -444,7 +464,7 @@ export function PublicOrderPage() {
       )}
 
       {!showStatus && cartCount > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
           <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
             <div>
               <p className="text-xs text-muted-foreground">
@@ -461,7 +481,7 @@ export function PublicOrderPage() {
       ) : null}
 
       <Dialog open={cartOpen} onOpenChange={setCartOpen}>
-        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
+        <DialogContent className="top-auto bottom-0 max-h-[90svh] max-w-none translate-y-0 rounded-b-none rounded-t-2xl pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:top-1/2 sm:bottom-auto sm:max-w-md sm:-translate-y-1/2 sm:rounded-xl">
           <DialogHeader>
             <DialogTitle>Review order</DialogTitle>
             <DialogDescription>
@@ -477,6 +497,8 @@ export function PublicOrderPage() {
                 value={customerName}
                 onChange={(event) => setCustomerName(event.target.value)}
                 placeholder="Guest name"
+                autoComplete="name"
+                maxLength={80}
               />
             </div>
 
@@ -515,6 +537,7 @@ export function PublicOrderPage() {
                     onChange={(event) => setNotes(line.item.id, event.target.value)}
                     placeholder="Notes for the kitchen (optional)"
                     rows={1}
+                    maxLength={200}
                     className="mt-2 min-h-8 text-xs"
                   />
                 </div>

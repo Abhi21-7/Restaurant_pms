@@ -73,5 +73,13 @@ export function pageTitle(pathname: string): string {
         : pathname === item.to || pathname.startsWith(`${item.to}/`),
     )
 
-  return match?.label ?? 'Restaurant PMS'
+  return match?.label ?? 'Page not found'
+}
+
+export function documentTitle(pathname: string): string {
+  if (pathname === '/book') return 'Reserve a table · Restaurant PMS'
+  if (pathname === '/login') return 'Staff sign in · Restaurant PMS'
+  if (pathname.startsWith('/t/')) return 'Order at your table · Restaurant PMS'
+
+  return `${pageTitle(pathname)} · Restaurant PMS`
 }

@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format, parseISO } from 'date-fns'
 import { CalendarDays, Clock, MoveRight, Plus, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,6 +23,7 @@ import {
   reassignReservation,
   updateReservationStatus,
 } from '@/lib/restaurant'
+import { formatDate } from '@/lib/format'
 import type { ReservationStatus, ReservationSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -93,6 +93,14 @@ function ReservationForm({ onClose, onCreated }: ReservationFormProps) {
     setError(null)
     if (!startTime) {
       setError('Choose an available time')
+      return
+    }
+    if (!name.trim()) {
+      setError('Enter the guest name')
+      return
+    }
+    if (phone.trim().length < 6) {
+      setError('Enter a valid phone number')
       return
     }
     mutation.mutate()
@@ -186,6 +194,8 @@ function ReservationForm({ onClose, onCreated }: ReservationFormProps) {
             id="reservation-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            autoComplete="name"
+            maxLength={80}
             required
           />
         </div>
@@ -193,8 +203,14 @@ function ReservationForm({ onClose, onCreated }: ReservationFormProps) {
           <Label htmlFor="reservation-phone">Phone</Label>
           <Input
             id="reservation-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
+            minLength={6}
+            maxLength={20}
+            pattern="[0-9+()\- ]{6,20}"
             required
           />
         </div>
@@ -266,6 +282,18 @@ function MoveTableDialog({
             <Label>Table</Label>
             {tablesQuery.isLoading ? (
               <Skeleton className="h-20 w-full" />
+            ) : tablesQuery.isError ? (
+              <div className="rounded-lg border border-dashed border-border px-3 py-4 text-center">
+                <p className="text-sm text-muted-foreground">Could not load tables.</p>
+                <Button
+                  className="mt-2"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void tablesQuery.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
             ) : tables.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No active table is large enough for this party.
@@ -382,7 +410,7 @@ export function ReservationsPage() {
             <p className="text-sm text-muted-foreground">Bookings</p>
             <p className="mt-2 font-heading text-3xl font-semibold">{reservations.length}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {format(parseISO(date), 'EEEE, d MMMM')}
+              {formatDate(date, 'long')}
             </p>
           </CardContent>
         </Card>
@@ -487,6 +515,7 @@ export function ReservationsPage() {
                         {canSeat ? (
                           <Button
                             size="sm"
+                            variant="outline"
                             onClick={() =>
                               statusMutation.mutate({ id: reservation.id, status: 'SEATED' })
                             }

@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { format, parseISO } from 'date-fns'
 import { CalendarDays, CheckCircle2, Clock, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -8,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { formatDate } from '@/lib/format'
 import { createPublicReservation, getAvailability } from '@/lib/restaurant'
 import type { ReservationSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -54,8 +54,24 @@ export function BookPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    if (!date) {
+      setError('Choose a date')
+      return
+    }
+    if (!Number.isInteger(partySize) || partySize < 1 || partySize > 30) {
+      setError('Choose between 1 and 30 guests')
+      return
+    }
     if (!startTime) {
       setError('Choose a time')
+      return
+    }
+    if (!name.trim()) {
+      setError('Enter your name')
+      return
+    }
+    if (phone.trim().length < 6) {
+      setError('Enter a valid phone number')
       return
     }
     mutation.mutate()
@@ -80,7 +96,7 @@ export function BookPage() {
                 {confirmed.reservationNo}
               </p>
               <p className="mt-1 font-heading text-2xl">
-                {format(parseISO(confirmed.date), 'EEEE, d MMMM')}
+                {formatDate(confirmed.date, 'long')}
               </p>
               <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5">
@@ -125,7 +141,7 @@ export function BookPage() {
             <span className="size-1.5 rounded-full bg-gold" />
             Hotel dining
           </span>
-          <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-5xl">
             Reserve a table
           </h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -224,6 +240,8 @@ export function BookPage() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Full name"
+                    autoComplete="name"
+                    maxLength={80}
                     required
                   />
                 </div>
@@ -231,9 +249,15 @@ export function BookPage() {
                   <Label htmlFor="book-phone">Phone</Label>
                   <Input
                     id="book-phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     placeholder="Mobile number"
+                    minLength={6}
+                    maxLength={20}
+                    pattern="[0-9+()\- ]{6,20}"
                     required
                   />
                 </div>
@@ -255,7 +279,7 @@ export function BookPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-muted-foreground">
                   {startTime
-                    ? `${partySize} guests · ${format(parseISO(date), 'd MMM')} at ${startTime}`
+                    ? `${partySize} guests · ${formatDate(date)} at ${startTime}`
                     : 'Select a time to continue'}
                 </p>
                 <Button type="submit" size="lg" disabled={mutation.isPending || !startTime}>

@@ -1,6 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format } from 'date-fns'
 import {
   ChefHat,
   ClipboardList,
@@ -40,7 +39,7 @@ import {
   updateOrderItem,
   type OrderLineInput,
 } from '@/lib/restaurant'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, formatTime } from '@/lib/format'
 import type {
   MenuItem,
   OrderDetail,
@@ -221,6 +220,18 @@ function OrderComposer({ mode, table, order, onClose, onDone }: OrderComposerPro
               Array.from({ length: 5 }).map((_, index) => (
                 <Skeleton key={index} className="h-16 w-full" />
               ))
+            ) : itemsQuery.isError ? (
+              <div className="py-8 text-center">
+                <p className="text-sm text-muted-foreground">Could not load the menu.</p>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void itemsQuery.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
             ) : visibleItems.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 No available items match this view.
@@ -476,7 +487,7 @@ function OrderDetailDialog({ orderId, canBill, onClose, onAddItems }: OrderDetai
             {order
               ? order.type === 'TAKEAWAY'
                 ? `${order.customerName ?? 'Takeaway'} · ${order.phone ?? ''}`
-                : `Table ${order.table?.number ?? '—'} · ${format(new Date(order.createdAt), 'h:mm a')}`
+                : `Table ${order.table?.number ?? '—'} · ${formatTime(order.createdAt)}`
               : 'Loading order'}
           </DialogDescription>
         </DialogHeader>
@@ -632,6 +643,21 @@ export function OrdersPage() {
                   <Skeleton key={index} className="h-28 w-full" />
                 ))}
               </div>
+            ) : tablesQuery.isError ? (
+              <div className="flex flex-col items-center py-12 text-center">
+                <ClipboardList className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                <p className="mt-3 font-heading text-lg">Floor unavailable</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Check the connection and reload the floor.
+                </p>
+                <Button
+                  className="mt-4"
+                  variant="outline"
+                  onClick={() => void tablesQuery.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
             ) : tables.length === 0 ? (
               <div className="flex flex-col items-center py-12 text-center">
                 <ClipboardList className="size-6 text-muted-foreground" strokeWidth={1.5} />
@@ -737,6 +763,19 @@ export function OrdersPage() {
               Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton key={index} className="h-16 w-full" />
               ))
+            ) : openOrdersQuery.isError ? (
+              <div className="py-6 text-center">
+                <ChefHat className="mx-auto size-5 text-muted-foreground" strokeWidth={1.5} />
+                <p className="mt-2 text-sm text-muted-foreground">Could not load open tabs.</p>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void openOrdersQuery.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
             ) : (openOrdersQuery.data ?? []).length === 0 ? (
               <div className="py-6 text-center">
                 <ChefHat className="mx-auto size-5 text-muted-foreground" strokeWidth={1.5} />

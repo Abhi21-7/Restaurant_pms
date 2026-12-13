@@ -29,7 +29,7 @@ import {
   getOrders,
   addPayment,
 } from '@/lib/restaurant'
-import { formatMoney } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney } from '@/lib/format'
 import type { BillDetail, OrderSummary, PaymentMode } from '@/lib/types'
 
 const paymentModes: { value: PaymentMode; label: string }[] = [
@@ -100,7 +100,7 @@ function printBill(bill: BillDetail) {
     <div class="muted">
       <p><strong>${escapeHtml(bill.invoiceNo)}</strong></p>
       <p>${escapeHtml(bill.orderNo)}</p>
-      <p>${escapeHtml(new Date(bill.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))}</p>
+      <p>${escapeHtml(formatDateTime(bill.createdAt))}</p>
       <p>${bill.tableNo ? `Table ${bill.tableNo}` : escapeHtml(bill.customerName ?? 'Takeaway')}</p>
     </div>
   </div>
@@ -146,11 +146,14 @@ function PaymentForm({ bill }: { bill: BillDetail }) {
   const [amount, setAmount] = useState((bill.duePaise / 100).toFixed(2))
   const [mode, setMode] = useState<PaymentMode>('CASH')
   const [error, setError] = useState<string | null>(null)
+  const amountValue = Number(amount)
+  const due = bill.duePaise / 100
+  const amountValid = Number.isFinite(amountValue) && amountValue > 0 && amountValue <= due
 
   const mutation = useMutation({
     mutationFn: () =>
       addPayment(bill.id, {
-        amountPaise: Math.round(Number(amount) * 100),
+        amountPaise: Math.round(amountValue * 100),
         mode,
       }),
     onSuccess: () => {
@@ -184,9 +187,11 @@ function PaymentForm({ bill }: { bill: BillDetail }) {
             id="payment-amount"
             type="number"
             min={0.01}
+            max={due}
             step="0.01"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
+            aria-invalid={!amountValid}
           />
         </div>
         <div className="space-y-1.5">
@@ -210,7 +215,7 @@ function PaymentForm({ bill }: { bill: BillDetail }) {
       <div className="flex justify-end">
         <Button
           onClick={() => mutation.mutate()}
-          disabled={mutation.isPending || !Number.isFinite(Number(amount)) || Number(amount) <= 0}
+          disabled={mutation.isPending || !amountValid}
         >
           <Wallet className="size-4" strokeWidth={1.5} />
           {mutation.isPending ? 'Saving' : 'Add payment'}
@@ -241,7 +246,7 @@ function BillDetailDialog({ billId, onClose }: { billId: string; onClose: () => 
           </DialogTitle>
           <DialogDescription>
             {bill
-              ? `${bill.orderNo} · ${bill.tableNo ? `Table ${bill.tableNo}` : bill.customerName ?? 'Takeaway'} · ${bill.issuedOn}`
+              ? `${bill.orderNo} · ${bill.tableNo ? `Table ${bill.tableNo}` : bill.customerName ?? 'Takeaway'} · ${formatDate(bill.issuedOn)}`
               : 'Loading invoice'}
           </DialogDescription>
         </DialogHeader>
@@ -358,8 +363,13 @@ function BillFromOrderDialog({
   const queryClient = useQueryClient()
   const [discount, setDiscount] = useState('0')
   const [error, setError] = useState<string | null>(null)
+  const discountValue = Number(discount)
+  const discountValid =
+    Number.isFinite(discountValue) &&
+    discountValue >= 0 &&
+    discountValue <= order.totals.subtotalPaise / 100
   const mutation = useMutation({
-    mutationFn: () => createBill(order.id, Math.round(Number(discount) * 100)),
+    mutationFn: () => createBill(order.id, Math.round(discountValue * 100)),
     onSuccess: (bill) => {
       void queryClient.invalidateQueries({ queryKey: ['bills'] })
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
@@ -397,9 +407,11 @@ function BillFromOrderDialog({
               id="bill-discount"
               type="number"
               min={0}
+              max={order.totals.subtotalPaise / 100}
               step="0.01"
               value={discount}
               onChange={(event) => setDiscount(event.target.value)}
+              aria-invalid={!discountValid}
             />
           </div>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
@@ -409,7 +421,7 @@ function BillFromOrderDialog({
             </Button>
             <Button
               onClick={() => mutation.mutate()}
-              disabled={mutation.isPending || Number(discount) < 0}
+              disabled={mutation.isPending || !discountValid}
             >
               <ReceiptText className="size-4" strokeWidth={1.5} />
               {mutation.isPending ? 'Creating' : 'Create invoice'}
@@ -479,12 +491,12 @@ export function BillingPage() {
           <CardContent>
             <p className="text-sm text-muted-foreground">Invoices</p>
             <p className="mt-2 font-heading text-3xl font-semibold">{total}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Issued on {date}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Issued on {formatDate(date)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Billed today</p>
+            <p className="text-sm text-muted-foreground">Billed on date</p>
             <p className="mt-2 font-heading text-3xl font-semibold">{formatMoney(dayTotal)}</p>
             <p className="mt-1 text-xs text-muted-foreground">Across this page of invoices</p>
           </CardContent>
@@ -510,6 +522,21 @@ export function BillingPage() {
                 {Array.from({ length: 6 }).map((_, index) => (
                   <Skeleton key={index} className="h-14 w-full" />
                 ))}
+              </div>
+            ) : billsQuery.isError ? (
+              <div className="flex flex-col items-center py-12 text-center">
+                <ReceiptText className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                <p className="mt-3 font-heading text-lg">Invoices unavailable</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Check the connection and try again.
+                </p>
+                <Button
+                  className="mt-4"
+                  variant="outline"
+                  onClick={() => void billsQuery.refetch()}
+                >
+                  Try again
+                </Button>
               </div>
             ) : bills.length === 0 ? (
               <div className="flex flex-col items-center py-12 text-center">
@@ -538,7 +565,7 @@ export function BillingPage() {
                       <p className="mt-1 text-xs text-muted-foreground">
                         {bill.orderNo} ·{' '}
                         {bill.tableNo ? `Table ${bill.tableNo}` : bill.customerName ?? 'Takeaway'} ·{' '}
-                        {bill.issuedOn}
+                        {formatDate(bill.issuedOn)}
                       </p>
                     </div>
                     <div className="text-left sm:text-right">
@@ -596,6 +623,19 @@ export function BillingPage() {
               Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton key={index} className="h-20 w-full" />
               ))
+            ) : tabsQuery.isError ? (
+              <div className="py-8 text-center">
+                <IndianRupee className="mx-auto size-5 text-muted-foreground" strokeWidth={1.5} />
+                <p className="mt-2 text-sm text-muted-foreground">Could not load open tabs.</p>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void tabsQuery.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
             ) : openTabs.length === 0 ? (
               <div className="py-8 text-center">
                 <IndianRupee className="mx-auto size-5 text-muted-foreground" strokeWidth={1.5} />
@@ -617,6 +657,7 @@ export function BillingPage() {
                   </div>
                   <Button
                     size="sm"
+                    variant="outline"
                     className="mt-2 w-full"
                     onClick={() => setBillingOrder(order)}
                   >

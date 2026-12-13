@@ -9,6 +9,7 @@ import '@fontsource/playfair-display/700.css'
 import './index.css'
 import App from './App'
 import { AuthProvider } from './components/auth/AuthProvider'
+import { Toaster } from './components/ui/toaster'
 import { queryClient } from './lib/queryClient'
 
 createRoot(document.getElementById('root')!).render(
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <AuthProvider>
           <App />
+          <Toaster />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

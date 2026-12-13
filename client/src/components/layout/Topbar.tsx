@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { format } from 'date-fns'
 import { LogOut, Menu } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -13,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { initials, roleLabel } from '@/lib/format'
+import { formatDate, initials, roleLabel } from '@/lib/format'
 import { pageTitle } from './nav'
 
 interface TopbarProps {
@@ -24,7 +23,7 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const [today] = useState(() => format(new Date(), 'EEEE, d MMMM yyyy'))
+  const [today] = useState(() => formatDate(new Date(), 'long'))
   const [signingOut, setSigningOut] = useState(false)
 
   async function handleLogout() {

@@ -130,6 +130,22 @@ export function KitchenPage() {
             <Skeleton key={index} className="h-72 w-full" />
           ))}
         </div>
+      ) : kitchenQuery.isError ? (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center">
+          <ChefHat className="mx-auto size-6 text-destructive" strokeWidth={1.5} />
+          <p className="mt-3 font-heading text-lg">Kitchen display unavailable</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The kitchen queue could not be loaded.
+          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => void kitchenQuery.refetch()}
+          >
+            <RefreshCw className="size-4" strokeWidth={1.5} />
+            Try again
+          </Button>
+        </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-3">
           {columns.map((column) => {

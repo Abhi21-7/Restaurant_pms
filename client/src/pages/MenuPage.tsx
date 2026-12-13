@@ -77,6 +77,14 @@ function CategoryForm({ category, onClose }: CategoryFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    if (!name.trim()) {
+      setError('Enter a category name')
+      return
+    }
+    if (!Number.isFinite(sortOrder) || sortOrder < 0) {
+      setError('Enter a valid sort order')
+      return
+    }
     mutation.mutate(
       {
         name: name.trim(),
@@ -185,12 +193,20 @@ function MenuItemForm({ item, categories, onClose }: MenuItemFormProps) {
     setError(null)
 
     const priceValue = Number(price)
+    if (!name.trim()) {
+      setError('Enter a dish name')
+      return
+    }
     if (!categoryId) {
       setError('Choose a category')
       return
     }
     if (!Number.isFinite(priceValue) || priceValue < 0) {
       setError('Enter a valid price')
+      return
+    }
+    if (!Number.isFinite(prepTimeMin) || prepTimeMin < 0 || prepTimeMin > 240) {
+      setError('Prep time must be between 0 and 240 minutes')
       return
     }
 
@@ -415,8 +431,30 @@ export function MenuPage() {
                 <Skeleton key={index} className="h-8 w-28 rounded-full" />
               ))}
             </div>
+          ) : categoriesQuery.isError ? (
+            <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center">
+              <p className="text-sm text-muted-foreground">Could not load categories.</p>
+              <Button
+                className="mt-3"
+                size="sm"
+                variant="outline"
+                onClick={() => void categoriesQuery.refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           ) : categories.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No categories yet.</p>
+            <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center">
+              <Inbox className="mx-auto size-5 text-muted-foreground" strokeWidth={1.5} />
+              <p className="mt-2 font-heading text-lg">No categories yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create a category before adding dishes.
+              </p>
+              <Button className="mt-4" size="sm" variant="outline" onClick={openNewCategory}>
+                <Plus className="size-4" strokeWidth={1.5} />
+                Add category
+              </Button>
+            </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               {categories.map((category) => (

@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AppShell } from '@/components/layout/AppShell'
 import { BillingPage } from '@/pages/BillingPage'
@@ -12,8 +13,15 @@ import { OrdersPage } from '@/pages/OrdersPage'
 import { PublicOrderPage } from '@/pages/PublicOrderPage'
 import { ReservationsPage } from '@/pages/ReservationsPage'
 import { TablesPage } from '@/pages/TablesPage'
+import { documentTitle } from '@/components/layout/nav'
 
 export default function App() {
+  const location = useLocation()
+
+  useEffect(() => {
+    document.title = documentTitle(location.pathname)
+  }, [location.pathname])
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

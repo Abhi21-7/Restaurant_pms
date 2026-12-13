@@ -59,6 +59,18 @@ function TableForm({ table, onClose }: TableFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    if (!Number.isFinite(number) || number < 1) {
+      setError('Enter a valid table number')
+      return
+    }
+    if (!Number.isFinite(capacity) || capacity < 1) {
+      setError('Enter a valid seat count')
+      return
+    }
+    if (!section.trim()) {
+      setError('Enter a section')
+      return
+    }
     mutation.mutate(
       {
         number,
@@ -207,6 +219,23 @@ export function TablesPage() {
                 <Skeleton key={index} className="h-44 w-full" />
               ))}
             </div>
+          ) : tablesQuery.isError ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+                <LayoutGrid className="size-5 text-muted-foreground" strokeWidth={1.5} />
+              </div>
+              <p className="mt-3 font-heading text-lg">QR codes unavailable</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Could not load tables for the guest links.
+              </p>
+              <Button
+                className="mt-4"
+                variant="outline"
+                onClick={() => void tablesQuery.refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           ) : activeTables.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <div className="flex size-12 items-center justify-center rounded-full bg-muted">
@@ -262,9 +291,13 @@ export function TablesPage() {
               Could not load tables. Please refresh.
             </p>
           ) : tables.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              No tables yet.
-            </p>
+            <div className="flex flex-col items-center px-4 py-10 text-center">
+              <LayoutGrid className="size-5 text-muted-foreground" strokeWidth={1.5} />
+              <p className="mt-2 font-heading text-lg">No tables yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Add the first table to start taking QR orders.
+              </p>
+            </div>
           ) : (
             <Table>
               <TableHeader>

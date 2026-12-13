@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { format, parseISO } from 'date-fns'
 import {
   CalendarDays,
   ChefHat,
   ClipboardList,
   IndianRupee,
   LayoutGrid,
+  RefreshCw,
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
@@ -19,10 +19,11 @@ import {
   YAxis,
 } from 'recharts'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getDashboard } from '@/lib/restaurant'
-import { formatMoney } from '@/lib/format'
+import { formatDate, formatDay, formatMoney, formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { DashboardData } from '@/lib/types'
 
@@ -100,6 +101,14 @@ export function Dashboard() {
         <p className="mt-1 text-sm text-muted-foreground">
           Refresh the page or sign in again to load service data.
         </p>
+        <Button
+          className="mt-4"
+          variant="outline"
+          onClick={() => void dashboardQuery.refetch()}
+        >
+          <RefreshCw className="size-4" strokeWidth={1.5} />
+          Try again
+        </Button>
       </div>
     )
   }
@@ -118,7 +127,7 @@ export function Dashboard() {
             Today&apos;s service
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {format(parseISO(data.today), 'EEEE, d MMMM yyyy')} · a quiet snapshot of the floor,
+            {formatDate(data.today, 'long')} · a quiet snapshot of the floor,
             kitchen and billing.
           </p>
         </div>
@@ -162,26 +171,20 @@ export function Dashboard() {
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data.sales} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1f3d36" stopOpacity={0.22} />
-                      <stop offset="100%" stopColor="#1f3d36" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
                   <CartesianGrid stroke="#e7e2d8" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="date"
                     tickLine={false}
                     axisLine={false}
                     tick={{ fontSize: 10, fill: '#6b7773' }}
-                    tickFormatter={(value: string) => format(parseISO(value), 'd MMM')}
+                    tickFormatter={(value: string) => formatDay(value)}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
                     tick={{ fontSize: 10, fill: '#6b7773' }}
-                    tickFormatter={(value: number) => `${Math.round(value / 100)}`}
-                    width={44}
+                    tickFormatter={(value: number) => `Rs. ${Math.round(value / 100)}`}
+                    width={52}
                   />
                   <Tooltip
                     contentStyle={{
@@ -190,7 +193,7 @@ export function Dashboard() {
                       fontSize: 12,
                     }}
                     labelFormatter={(value) =>
-                      typeof value === 'string' ? format(parseISO(value), 'd MMM yyyy') : value
+                      typeof value === 'string' ? formatDate(value) : value
                     }
                     formatter={(value) => [formatMoney(Number(value)), 'Sales']}
                   />
@@ -199,7 +202,8 @@ export function Dashboard() {
                     dataKey="salesPaise"
                     stroke="#1f3d36"
                     strokeWidth={2}
-                    fill="url(#salesFill)"
+                    fill="#1f3d36"
+                    fillOpacity={0.12}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -313,7 +317,7 @@ export function Dashboard() {
                           ? `Takeaway · ${order.customerName ?? ''}`
                           : `Table ${order.table?.number ?? '—'}`}
                         {' · '}
-                        {format(new Date(order.createdAt), 'h:mm a')}
+                        {formatTime(order.createdAt)}
                       </p>
                     </div>
                   </div>
@@ -339,7 +343,7 @@ export function Dashboard() {
         </span>
         <span className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1">
           <CalendarDays className="size-3" strokeWidth={1.5} />
-          {format(parseISO(data.today), 'd MMM')}
+          {formatDate(data.today)}
         </span>
       </div>
     </div>
