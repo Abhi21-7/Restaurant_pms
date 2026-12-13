@@ -77,6 +77,13 @@ Password for every demo account: `Demo@1234`
 - Table reservations: sign in as ADMIN or WAITER and open **Reservations**
 - Billing: sign in as ADMIN or CASHIER, create an invoice from an open tab and record payments
 
+## Deploy to Vercel
+
+The root `vercel.json` configures the Vite client (`Restaurant_pms-client`) and Express API
+(`Restaurant_pms-server`) as services in one Vercel project. The client handles `/`, while `/api/*`
+is routed to the server. Configure `MONGODB_URI` and `JWT_SECRET` as Vercel environment variables
+for the server service.
+
 ## Scripts
 
 Server (`server/`):
