@@ -1,12 +1,16 @@
 import { Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AppShell } from '@/components/layout/AppShell'
+import { BillingPage } from '@/pages/BillingPage'
+import { BookPage } from '@/pages/BookPage'
 import { Dashboard } from '@/pages/Dashboard'
+import { KitchenPage } from '@/pages/KitchenPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MenuPage } from '@/pages/MenuPage'
-import { ModulePlaceholder } from '@/pages/ModulePlaceholder'
 import { NotFound } from '@/pages/NotFound'
+import { OrdersPage } from '@/pages/OrdersPage'
 import { PublicOrderPage } from '@/pages/PublicOrderPage'
+import { ReservationsPage } from '@/pages/ReservationsPage'
 import { TablesPage } from '@/pages/TablesPage'
 
 export default function App() {
@@ -14,6 +18,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/t/:token" element={<PublicOrderPage />} />
+      <Route path="/book" element={<BookPage />} />
 
       <Route
         element={
@@ -25,7 +30,7 @@ export default function App() {
         <Route
           index
           element={
-            <ProtectedRoute roles={['ADMIN', 'WAITER']}>
+            <ProtectedRoute roles={['ADMIN']}>
               <Dashboard />
             </ProtectedRoute>
           }
@@ -34,10 +39,7 @@ export default function App() {
           path="orders"
           element={
             <ProtectedRoute roles={['ADMIN', 'WAITER']}>
-              <ModulePlaceholder
-                title="Orders"
-                description="Staff order taking, running tabs and kitchen rounds will live here."
-              />
+              <OrdersPage />
             </ProtectedRoute>
           }
         />
@@ -53,10 +55,7 @@ export default function App() {
           path="reservations"
           element={
             <ProtectedRoute roles={['ADMIN', 'WAITER']}>
-              <ModulePlaceholder
-                title="Reservations"
-                description="Thirty-minute booking slots and table availability will live here."
-              />
+              <ReservationsPage />
             </ProtectedRoute>
           }
         />
@@ -64,10 +63,7 @@ export default function App() {
           path="kitchen"
           element={
             <ProtectedRoute roles={['ADMIN', 'KITCHEN']}>
-              <ModulePlaceholder
-                title="Kitchen"
-                description="The kitchen display for new, preparing and ready items will live here."
-              />
+              <KitchenPage />
             </ProtectedRoute>
           }
         />
@@ -83,10 +79,7 @@ export default function App() {
           path="billing"
           element={
             <ProtectedRoute roles={['ADMIN', 'CASHIER']}>
-              <ModulePlaceholder
-                title="Billing"
-                description="Invoices, discounts, tax and payments will live here."
-              />
+              <BillingPage />
             </ProtectedRoute>
           }
         />

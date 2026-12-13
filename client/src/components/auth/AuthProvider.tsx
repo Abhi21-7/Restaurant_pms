@@ -21,6 +21,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function homePathForRole(role: UserRole): string {
   if (role === 'KITCHEN') return '/kitchen'
   if (role === 'CASHIER') return '/billing'
+  if (role === 'WAITER') return '/orders'
   return '/'
 }
 

@@ -322,7 +322,7 @@ export async function addPayment(
     );
   }
 
-  const seq = await counterRepository.next(restaurantId, 'payment');
+  const seq = await counterRepository.next(restaurantId, 'receipt');
   await paymentRepository.create({
     restaurantId,
     billId: bill.id,

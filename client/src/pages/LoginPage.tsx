@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -138,6 +138,13 @@ export function LoginPage() {
             </div>
           </CardContent>
         </Card>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Dining with us?{' '}
+          <Link to="/book" className="font-medium text-primary hover:underline">
+            Reserve a table
+          </Link>
+        </p>
       </div>
     </div>
   )

@@ -24,7 +24,7 @@ export const navItems: NavItem[] = [
     to: '/',
     icon: LayoutDashboard,
     end: true,
-    roles: ['ADMIN', 'WAITER'],
+    roles: ['ADMIN'],
   },
   {
     label: 'Orders',

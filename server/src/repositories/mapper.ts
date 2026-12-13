@@ -1,4 +1,16 @@
-export type WithId<T> = T & { id: string };
+import type { Types } from 'mongoose';
+
+type Serialized<T> = T extends Date
+  ? T
+  : T extends Types.ObjectId
+    ? string
+    : T extends (infer U)[]
+      ? Serialized<U>[]
+      : T extends object
+        ? { [K in keyof T]: Serialized<T[K]> }
+        : T;
+
+export type WithId<T> = Serialized<T> & { id: string };
 
 function serializeIds(value: unknown): unknown {
   if (value === null || value === undefined) return value;

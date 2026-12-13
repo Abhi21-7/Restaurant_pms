@@ -2,9 +2,10 @@ import { Bill, type BillDoc } from '../models/bill.model';
 import { toDTO, type WithId } from './mapper';
 
 export type BillDTO = WithId<BillDoc>;
-export type CreateBillInput = Omit<BillDoc, 'restaurantId' | 'createdAt' | 'updatedAt'> & {
-  restaurantId: string;
-};
+export type CreateBillInput = Omit<
+  BillDoc,
+  'restaurantId' | 'orderId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; orderId: string };
 export type UpdateBillInput = Partial<
   Omit<BillDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
 >;

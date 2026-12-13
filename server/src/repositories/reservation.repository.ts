@@ -6,11 +6,11 @@ import { toDTO, type WithId } from './mapper';
 export type ReservationDTO = WithId<ReservationDoc>;
 export type CreateReservationInput = Omit<
   ReservationDoc,
-  'restaurantId' | 'createdAt' | 'updatedAt'
-> & { restaurantId: string };
+  'restaurantId' | 'tableId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; tableId: string };
 export type UpdateReservationInput = Partial<
-  Omit<ReservationDoc, 'restaurantId' | 'createdAt' | 'updatedAt'>
->;
+  Omit<ReservationDoc, 'restaurantId' | 'tableId' | 'createdAt' | 'updatedAt'>
+> & { tableId?: string };
 
 export interface ReservationFilters {
   date?: string;

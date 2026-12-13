@@ -1,6 +1,5 @@
 import { Router } from 'express';
-import { auth } from '../middleware/auth';
-import { requireRole } from '../middleware/requireRole';
+import { auth, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../utils/asyncHandler';
 import {
   create,

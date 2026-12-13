@@ -73,7 +73,7 @@ export async function getDashboard(restaurantId: string): Promise<DashboardData>
     ]);
 
   const rangeOrderIds = [
-    ...new Set(seriesBills.map((bill) => bill.orderId)),
+    ...new Set([...seriesBills, ...monthBills].map((bill) => bill.orderId)),
   ];
   const rangeOrders = await orderRepository.findByIds(
     restaurantId,

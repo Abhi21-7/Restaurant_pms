@@ -4,8 +4,8 @@ import { toDTO, type WithId } from './mapper';
 export type PaymentDTO = WithId<PaymentDoc>;
 export type CreatePaymentInput = Omit<
   PaymentDoc,
-  'restaurantId' | 'createdAt' | 'updatedAt'
-> & { restaurantId: string };
+  'restaurantId' | 'billId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; billId: string };
 
 export const paymentRepository = {
   async create(input: CreatePaymentInput): Promise<PaymentDTO> {

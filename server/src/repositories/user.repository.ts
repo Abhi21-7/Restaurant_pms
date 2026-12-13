@@ -1,7 +1,7 @@
 import { User, type UserDoc } from '../models/user.model';
 import { toDTO, type WithId } from './mapper';
 
-export type UserDTO = Omit<UserDoc, 'passwordHash'> & { id: string };
+export type UserDTO = WithId<Omit<UserDoc, 'passwordHash'>>;
 export type UserWithPasswordDTO = WithId<UserDoc>;
 export type CreateUserInput = Omit<UserDoc, 'createdAt' | 'updatedAt'> & {
   restaurantId: string;

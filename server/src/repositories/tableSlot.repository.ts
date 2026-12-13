@@ -2,11 +2,10 @@ import { TableSlot, type TableSlotDoc } from '../models/tableSlot.model';
 import { toDTO, type WithId } from './mapper';
 
 export type TableSlotDTO = WithId<TableSlotDoc>;
-export type CreateTableSlotInput = Omit<TableSlotDoc, 'createdAt' | 'updatedAt'> & {
-  restaurantId: string;
-  tableId: string;
-  reservationId?: string;
-};
+export type CreateTableSlotInput = Omit<
+  TableSlotDoc,
+  'restaurantId' | 'tableId' | 'reservationId' | 'createdAt' | 'updatedAt'
+> & { restaurantId: string; tableId: string; reservationId?: string };
 
 export const tableSlotRepository = {
   async createMany(inputs: CreateTableSlotInput[]): Promise<TableSlotDTO[]> {
