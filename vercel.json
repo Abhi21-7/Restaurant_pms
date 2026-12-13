@@ -13,7 +13,12 @@
     },
     "restaurant_pms-server": {
       "root": "server",
-      "framework": "express"
+      "framework": "express",
+      "functions": {
+        "src/app.ts": {
+          "includeFiles": "node_modules/**"
+        }
+      }
     }
   },
   "rewrites": [
