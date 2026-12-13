@@ -15,7 +15,7 @@
       "root": "server",
       "framework": "express",
       "functions": {
-        "src/app.ts": {
+        "**": {
           "includeFiles": "node_modules/**"
         }
       }
