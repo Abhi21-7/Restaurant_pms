@@ -13,19 +13,15 @@
     },
     "restaurant_pms-server": {
       "root": "server",
-      "framework": "express",
-      "functions": {
-        "index*": {
-          "includeFiles": "node_modules/**"
-        }
-      }
+      "framework": null
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "restaurant_pms-server"
+        "service": "restaurant_pms-server",
+        "path": "/api/index"
       }
     },
     {
