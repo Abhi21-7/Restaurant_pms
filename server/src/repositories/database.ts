@@ -1,12 +1,30 @@
 import mongoose from 'mongoose';
 import { env } from '../utils/env';
 
+let connectPromise: Promise<typeof mongoose> | null = null;
+
 export async function connectDatabase(): Promise<void> {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(env.MONGODB_URI);
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!connectPromise) {
+    mongoose.set('strictQuery', true);
+    connectPromise = mongoose.connect(env.MONGODB_URI, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 10000,
+    });
+  }
+
+  try {
+    await connectPromise;
+  } finally {
+    connectPromise = null;
+  }
 }
 
 export async function disconnectDatabase(): Promise<void> {
+  connectPromise = null;
   await mongoose.disconnect();
 }
 

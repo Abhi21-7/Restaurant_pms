@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -30,9 +31,11 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
     setSigningOut(true)
     try {
       await logout()
-      navigate('/login', { replace: true })
+    } catch {
+      // AuthProvider's onSettled already clears cached auth state
     } finally {
       setSigningOut(false)
+      navigate('/login', { replace: true })
     }
   }
 
@@ -70,19 +73,21 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-52">
-          <DropdownMenuLabel>
-            <span className="block text-sm font-medium text-foreground">{user?.name}</span>
-            <span className="block text-xs text-muted-foreground">{user?.email}</span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            disabled={signingOut}
-            onClick={() => void handleLogout()}
-          >
-            <LogOut className="size-4" strokeWidth={1.5} />
-            {signingOut ? 'Signing out' : 'Sign out'}
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>
+              <span className="block text-sm font-medium text-foreground">{user?.name}</span>
+              <span className="block text-xs text-muted-foreground">{user?.email}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={signingOut}
+              onClick={() => void handleLogout()}
+            >
+              <LogOut className="size-4" strokeWidth={1.5} />
+              {signingOut ? 'Signing out' : 'Sign out'}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
