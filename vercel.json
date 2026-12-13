@@ -15,8 +15,8 @@
       "root": "server",
       "framework": "express",
       "functions": {
-        "**": {
-          "includeFiles": "**/node_modules/**"
+        "index*": {
+          "includeFiles": "node_modules/**"
         }
       }
     }
