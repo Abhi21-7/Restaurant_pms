@@ -79,8 +79,8 @@ Password for every demo account: `Demo@1234`
 
 ## Deploy to Vercel
 
-The root `vercel.json` configures the Vite client (`Restaurant_pms-client`) and Express API
-(`Restaurant_pms-server`) as services in one Vercel project. The client handles `/`, while `/api/*`
+The root `vercel.json` configures the Vite client (`restaurant_pms-client`) and Express API
+(`restaurant_pms-server`) as services in one Vercel project. The client handles `/`, while `/api/*`
 is routed to the server. Configure `MONGODB_URI` and `JWT_SECRET` as Vercel environment variables
 for the server service.
 

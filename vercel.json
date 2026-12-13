@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "Restaurant_pms-client": {
+    "restaurant_pms-client": {
       "root": "client",
       "framework": "vite",
       "rewrites": [
@@ -11,7 +11,7 @@
         }
       ]
     },
-    "Restaurant_pms-server": {
+    "restaurant_pms-server": {
       "root": "server",
       "framework": "express"
     }
@@ -20,13 +20,13 @@
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "Restaurant_pms-server"
+        "service": "restaurant_pms-server"
       }
     },
     {
       "source": "/(.*)",
       "destination": {
-        "service": "Restaurant_pms-client"
+        "service": "restaurant_pms-client"
       }
     }
   ]
