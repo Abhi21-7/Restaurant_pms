@@ -4,6 +4,16 @@ import { AUTH_COOKIE } from '../utils/authCookie';
 import { fail } from '../utils/apiResponse';
 import { verifyAuthToken } from '../utils/jwt';
 
+type AuthUser = ReturnType<typeof verifyAuthToken>;
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthUser;
+    }
+  }
+}
+
 export const auth: RequestHandler = (req, res, next) => {
   const token = req.cookies?.[AUTH_COOKIE];
 
